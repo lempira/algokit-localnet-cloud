@@ -1,0 +1,6 @@
+name: algokit-localnet-cloud
+runtime:
+  name: nodejs
+  options:
+    nodeargs: "--import tsx"
+description: AlgoKit LocalNet deployed to cloud VMs via Pulumi
