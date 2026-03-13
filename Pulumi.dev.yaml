@@ -2,3 +2,4 @@ encryptionsalt: v1:fMpW3sk6J/A=:v1:0uLpw+aqjqhjBdqP:KSRl3opneXAIZhPaxBVFfX+cqTlX
 config:
   gcp:project: algokit
   gcp:impersonateServiceAccount: pulumi-ak-localnet-deployer@algokit.iam.gserviceaccount.com
+  gcp:region: us-central1

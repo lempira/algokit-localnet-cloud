@@ -1,15 +1,22 @@
-import * as gcp from "@pulumi/gcp";
+import * as pulumi from "@pulumi/pulumi";
+import { deployGcp } from "./infra/vm/gcp";
 
-// Create a static external IP address.
-//
-// In Pulumi, every cloud resource is a TypeScript object.
-// The first argument ("localnet-ip") is the logical name — Pulumi uses
-// this to track the resource across deployments (its identity in state).
-const staticIp = new gcp.compute.Address("localnet-ip", {
-    name: "algokit-localnet-ip",
-    region: "us-central1",
+// pulumi.Config() reads values from Pulumi.<stack>.yaml.
+// This is how you parameterize deployments without hardcoding.
+// `require()` throws if the value isn't set; `get()` returns undefined.
+const config = new pulumi.Config();
+const gcpConfig = new pulumi.Config("gcp");
+
+const region = gcpConfig.require("region");
+
+const result = deployGcp({
+    instanceName: "algokit-localnet",
+    machineType: config.get("machineType") || "e2-standard-2",
+    region: region,
+    zone: config.get("zone") || `${region}-a`,
 });
 
-// Export the IP address so we can see it after `pulumi up`.
-// Exports are like return values — they show up in `pulumi stack output`.
-export const publicIp = staticIp.address;
+// These show up in `pulumi stack output`
+export const publicIp = result.publicIp;
+export const instanceId = result.instanceId;
+export const sshCommand = pulumi.interpolate`ssh ubuntu@${result.publicIp}`;
