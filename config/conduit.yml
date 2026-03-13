@@ -1,0 +1,28 @@
+log-level: INFO
+retry-count: 10
+retry-delay: "1s"
+hide-banner: false
+
+metrics:
+  mode: OFF
+  addr: ":9999"
+  prefix: "conduit"
+
+importer:
+  name: algod
+  config:
+    mode: "follower"
+    # In docker-compose, services reach each other by service name.
+    # Cloud Run used "localhost" because all containers share a network.
+    # Here "algod" resolves to the algod container's IP via Docker DNS.
+    netaddr: "http://algod:8081"
+    token: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
+processors:
+
+exporter:
+  name: postgresql
+  config:
+    # "indexer-db" is the docker-compose service name for PostgreSQL.
+    connection-string: "host=indexer-db port=5432 user=algorand password=algorand dbname=indexerdb sslmode=disable"
+    max-conn: 20
