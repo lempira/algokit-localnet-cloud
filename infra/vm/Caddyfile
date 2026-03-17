@@ -1,0 +1,37 @@
+# Each service gets its own subdomain — no path conflicts.
+# Requires either a wildcard DNS record (*.localnet.example.dev → IP)
+# or three A records (algod., indexer., kmd.).
+# Caddy automatically obtains and renews Let's Encrypt certs.
+
+algod.{$DOMAIN} {
+    reverse_proxy algod:8080
+
+    header {
+        Access-Control-Allow-Origin "*"
+        Access-Control-Allow-Methods "GET, POST, OPTIONS"
+        Access-Control-Allow-Headers "Content-Type, X-Algo-API-Token"
+        Access-Control-Allow-Private-Network "true"
+    }
+}
+
+indexer.{$DOMAIN} {
+    reverse_proxy indexer:8980
+
+    header {
+        Access-Control-Allow-Origin "*"
+        Access-Control-Allow-Methods "GET, POST, OPTIONS"
+        Access-Control-Allow-Headers "Content-Type"
+        Access-Control-Allow-Private-Network "true"
+    }
+}
+
+kmd.{$DOMAIN} {
+    reverse_proxy algod:7833
+
+    header {
+        Access-Control-Allow-Origin "*"
+        Access-Control-Allow-Methods "GET, POST, OPTIONS"
+        Access-Control-Allow-Headers "Content-Type, X-KMD-API-Token"
+        Access-Control-Allow-Private-Network "true"
+    }
+}

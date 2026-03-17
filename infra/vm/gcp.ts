@@ -49,6 +49,19 @@ export function deployGcp(config: DeploymentConfig, cloudInitScript: string): De
         targetTags: ["algokit-localnet"],
     });
 
+    // Firewall: allow HTTP/HTTPS for Caddy (only when domain is set)
+    if (config.domain) {
+        new gcp.compute.Firewall("localnet-https", {
+            network: "default",
+            allows: [{
+                protocol: "tcp",
+                ports: ["80", "443"],
+            }],
+            sourceRanges: ["0.0.0.0/0"],
+            targetTags: ["algokit-localnet"],
+        });
+    }
+
     // The VM itself
     const instance = new gcp.compute.Instance("localnet-vm", {
         name: config.instanceName,

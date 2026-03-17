@@ -5,3 +5,4 @@ config:
   gcp:region: us-central1
   # algokit-localnet-cloud:machineType: e2-standard-2 # (optional) GCP compute machine type, defaults to e2-standard-2
   # algokit-localnet-cloud:zone: us-central1-a # (optional) GCP zone, defaults to <region>-a
+  # algokit-localnet-cloud:domain: localnet.example.dev # (optional) enables HTTPS via Caddy with auto Let's Encrypt certs

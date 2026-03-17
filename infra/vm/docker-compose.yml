@@ -66,5 +66,27 @@ services:
     restart: unless-stopped
     command: ["daemon", "--enable-all-parameters"]
 
+  caddy:
+    image: caddy:2-alpine
+    profiles:
+      - https
+    depends_on:
+      algod:
+        condition: service_healthy
+      indexer-db:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN:?Set DOMAIN to enable HTTPS}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+
 volumes:
   indexer-db-data:
+  caddy-data:
+  caddy-config:

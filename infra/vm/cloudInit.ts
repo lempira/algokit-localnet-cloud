@@ -18,7 +18,7 @@ interface ConfigFiles {
     [filename: string]: string;
 }
 
-export function generateCloudInit(configFiles: ConfigFiles): string {
+export function generateCloudInit(configFiles: ConfigFiles, domain?: string): string {
     // Base64-encode each config file so it survives shell embedding
     // without escaping issues (YAML, JSON with quotes, etc.)
     const encodedFiles: Record<string, string> = {};
@@ -51,7 +51,9 @@ ${writeCommands}
 
 # Start services
 cd /opt/algokit-localnet
-docker compose up -d
+${domain
+        ? `DOMAIN=${domain} docker compose --profile https up -d`
+        : `docker compose up -d`}
 
 echo "cloud-init finished at $(date)" >> /var/log/algokit-startup.log
 `;

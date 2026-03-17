@@ -10,6 +10,7 @@ const config = new pulumi.Config();
 const gcpConfig = new pulumi.Config("gcp");
 
 const region = gcpConfig.require("region");
+const domain = config.get("domain"); // Optional: enables HTTPS via Caddy
 
 // Read all config files that need to be deployed to the VM.
 // These are read at `pulumi up` time (on your machine), then
@@ -22,17 +23,19 @@ const configFiles: Record<string, string> = {
     "algod_config.json": fs.readFileSync(path.join(configDir, "algod_config.json"), "utf-8"),
     "algod_network_template.json": fs.readFileSync(path.join(configDir, "algod_network_template.json"), "utf-8"),
     "conduit.yml": fs.readFileSync(path.join(configDir, "conduit.yml"), "utf-8"),
-    // VM-specific docker-compose
+    // VM-specific docker-compose and Caddyfile
     "docker-compose.yml": fs.readFileSync(path.join(vmDir, "docker-compose.yml"), "utf-8"),
+    "Caddyfile": fs.readFileSync(path.join(vmDir, "Caddyfile"), "utf-8"),
 };
 
-const cloudInitScript = generateCloudInit(configFiles);
+const cloudInitScript = generateCloudInit(configFiles, domain);
 
 const result = deployGcp({
     instanceName: "algokit-localnet",
     machineType: config.get("machineType") || "e2-standard-2",
     region: region,
     zone: config.get("zone") || `${region}-a`,
+    domain: domain,
 }, cloudInitScript);
 
 // These show up in `pulumi stack output`
@@ -42,3 +45,7 @@ export const sshCommand = pulumi.interpolate`ssh ubuntu@${result.publicIp}`;
 export const algodUrl = pulumi.interpolate`http://${result.publicIp}:4001`;
 export const indexerUrl = pulumi.interpolate`http://${result.publicIp}:8980`;
 export const kmdUrl = pulumi.interpolate`http://${result.publicIp}:4002`;
+
+export const algodHttpsUrl = domain ? `https://algod.${domain}` : undefined;
+export const indexerHttpsUrl = domain ? `https://indexer.${domain}` : undefined;
+export const kmdHttpsUrl = domain ? `https://kmd.${domain}` : undefined;
