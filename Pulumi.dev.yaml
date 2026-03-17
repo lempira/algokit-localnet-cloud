@@ -3,6 +3,7 @@ config:
   gcp:project: algokit
   gcp:impersonateServiceAccount: pulumi-ak-localnet-deployer@algokit.iam.gserviceaccount.com
   gcp:region: us-central1
-  # algokit-localnet-cloud:machineType: e2-standard-2 # (optional) GCP compute machine type, defaults to e2-standard-2
+  # algokit-localnet-cloud:provider: gcp # (optional) cloud provider: gcp or aws, defaults to gcp
+  # algokit-localnet-cloud:machineType: e2-standard-2 # (optional) GCP: e2-standard-2, AWS: t3.medium
   # algokit-localnet-cloud:zone: us-central1-a # (optional) GCP zone, defaults to <region>-a
   # algokit-localnet-cloud:domain: localnet.example.dev # (optional) enables HTTPS via Caddy with auto Let's Encrypt certs
