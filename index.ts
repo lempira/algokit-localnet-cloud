@@ -2,14 +2,13 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import * as pulumi from "@pulumi/pulumi";
 import { deployGcp } from "./infra/vm/gcp";
+import { deployAws } from "./infra/vm/aws";
 import { generateCloudInit } from "./infra/vm/cloudInit";
 
 // pulumi.Config() reads values from Pulumi.<stack>.yaml.
 // `require()` throws if the value isn't set; `get()` returns undefined.
 const config = new pulumi.Config();
-const gcpConfig = new pulumi.Config("gcp");
-
-const region = gcpConfig.require("region");
+const provider = config.get("provider") || "gcp";
 const domain = config.get("domain"); // Optional: enables HTTPS via Caddy
 
 // Read all config files that need to be deployed to the VM.
@@ -30,11 +29,9 @@ const configFiles: Record<string, string> = {
 
 const cloudInitScript = generateCloudInit(configFiles, domain);
 
-const result = deployGcp({
+const deploy = provider === "aws" ? deployAws : deployGcp;
+const result = deploy({
     instanceName: "algokit-localnet",
-    machineType: config.get("machineType") || "e2-standard-2",
-    region: region,
-    zone: config.get("zone") || `${region}-a`,
     domain: domain,
 }, cloudInitScript);
 

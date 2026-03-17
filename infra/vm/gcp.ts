@@ -1,23 +1,25 @@
+import * as pulumi from "@pulumi/pulumi";
 import * as gcp from "@pulumi/gcp";
 import { DeploymentConfig, DeploymentResult } from "../types";
 
 /**
  * Deploy AlgoKit LocalNet to a GCP Compute Engine VM.
  *
- * This creates four resources:
- * 1. A static external IP (so the IP survives VM restarts)
- * 2. A firewall rule for SSH
- * 3. A firewall rule for LocalNet service ports
- * 4. A VM instance running cloud-init that installs Docker + LocalNet
- *
- * The `cloudInitScript` parameter is the full startup script with
- * all config files embedded. Changing it will replace the VM.
+ * Reads GCP-specific settings (region, zone, machineType) from Pulumi config.
+ * Creates a static IP, firewall rules, and a VM with cloud-init.
  */
 export function deployGcp(config: DeploymentConfig, cloudInitScript: string): DeploymentResult {
+    const gcpConfig = new pulumi.Config("gcp");
+    const appConfig = new pulumi.Config();
+
+    const region = gcpConfig.require("region");
+    const zone = appConfig.get("zone") || `${region}-a`;
+    const machineType = appConfig.get("machineType") || "e2-standard-2";
+
     // Static external IP — persists across VM restarts/recreations
     const staticIp = new gcp.compute.Address("localnet-ip", {
         name: `${config.instanceName}-ip`,
-        region: config.region,
+        region: region,
     });
 
     // Firewall: allow SSH (port 22)
@@ -32,8 +34,6 @@ export function deployGcp(config: DeploymentConfig, cloudInitScript: string): De
     });
 
     // Firewall: allow LocalNet service ports
-    // These match the docker-compose port mappings so external
-    // clients can reach each service directly by port number.
     new gcp.compute.Firewall("localnet-services", {
         network: "default",
         allows: [{
@@ -65,8 +65,8 @@ export function deployGcp(config: DeploymentConfig, cloudInitScript: string): De
     // The VM itself
     const instance = new gcp.compute.Instance("localnet-vm", {
         name: config.instanceName,
-        machineType: config.machineType,
-        zone: config.zone,
+        machineType: machineType,
+        zone: zone,
         tags: ["algokit-localnet"],
 
         bootDisk: {
