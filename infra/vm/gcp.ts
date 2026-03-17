@@ -1,35 +1,49 @@
 import * as gcp from "@pulumi/gcp";
 import { DeploymentConfig, DeploymentResult } from "../types";
-import { generateCloudInit } from "./cloudInit";
 
 /**
  * Deploy AlgoKit LocalNet to a GCP Compute Engine VM.
  *
- * This creates three resources:
+ * This creates four resources:
  * 1. A static external IP (so the IP survives VM restarts)
- * 2. A firewall rule (SSH access only for now)
- * 3. A VM instance running the cloud-init script
+ * 2. A firewall rule for SSH
+ * 3. A firewall rule for LocalNet service ports
+ * 4. A VM instance running cloud-init that installs Docker + LocalNet
  *
- * Pulumi automatically figures out the dependency order:
- * - The VM depends on the static IP (it references it)
- * - The firewall depends on nothing (it targets by tag)
- * - So Pulumi creates the IP + firewall in parallel, then the VM.
+ * The `cloudInitScript` parameter is the full startup script with
+ * all config files embedded. Changing it will replace the VM.
  */
-export function deployGcp(config: DeploymentConfig): DeploymentResult {
+export function deployGcp(config: DeploymentConfig, cloudInitScript: string): DeploymentResult {
     // Static external IP — persists across VM restarts/recreations
     const staticIp = new gcp.compute.Address("localnet-ip", {
         name: `${config.instanceName}-ip`,
         region: config.region,
     });
 
-    // Firewall: allow SSH (port 22) only
-    // The `targetTags` field means this rule only applies to VMs
-    // that have the "algokit-localnet" network tag.
+    // Firewall: allow SSH (port 22)
     new gcp.compute.Firewall("localnet-ssh", {
         network: "default",
         allows: [{
             protocol: "tcp",
             ports: ["22"],
+        }],
+        sourceRanges: ["0.0.0.0/0"],
+        targetTags: ["algokit-localnet"],
+    });
+
+    // Firewall: allow LocalNet service ports
+    // These match the docker-compose port mappings so external
+    // clients can reach each service directly by port number.
+    new gcp.compute.Firewall("localnet-services", {
+        network: "default",
+        allows: [{
+            protocol: "tcp",
+            ports: [
+                "4001",  // algod REST API
+                "4002",  // KMD (Key Management Daemon)
+                "8980",  // Indexer REST API
+                "9392",  // TEAL Debugger
+            ],
         }],
         sourceRanges: ["0.0.0.0/0"],
         targetTags: ["algokit-localnet"],
@@ -53,15 +67,12 @@ export function deployGcp(config: DeploymentConfig): DeploymentResult {
         networkInterfaces: [{
             network: "default",
             accessConfigs: [{
-                // Attach our static IP to this VM
                 natIp: staticIp.address,
             }],
         }],
 
-        // This is where cloud-init lives on GCP — it's a metadata field
-        // called "startup-script". GCP runs it on first boot.
         metadata: {
-            "startup-script": generateCloudInit(),
+            "startup-script": cloudInitScript,
         },
     });
 

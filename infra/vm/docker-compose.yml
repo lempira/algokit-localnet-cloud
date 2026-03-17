@@ -14,9 +14,10 @@ services:
     volumes:
       - ./algod_config.json:/etc/algorand/config.json
       - ./algod_network_template.json:/etc/algorand/template.json
+    init: true
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/v2/status"]
+      test: ["CMD-SHELL", "test -f /algod/data/algod.pid && goal node status -d /algod/data"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -41,16 +42,15 @@ services:
       start_period: 10s
 
   conduit:
-    image: algorand/conduit:latest
+    image: algorandfoundation/conduit-localnet:latest
     depends_on:
       algod:
         condition: service_healthy
       indexer-db:
         condition: service_healthy
     volumes:
-      - ./conduit.yml:/etc/algorand/conduit.yml
+      - ./conduit.yml:/data/conduit.yml
     restart: unless-stopped
-    command: ["/usr/bin/conduit", "-d", "/etc/algorand"]
 
   indexer:
     image: algorand/indexer:latest

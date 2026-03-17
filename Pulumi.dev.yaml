@@ -3,3 +3,5 @@ config:
   gcp:project: algokit
   gcp:impersonateServiceAccount: pulumi-ak-localnet-deployer@algokit.iam.gserviceaccount.com
   gcp:region: us-central1
+  # algokit-localnet-cloud:machineType: e2-standard-2 # (optional) GCP compute machine type, defaults to e2-standard-2
+  # algokit-localnet-cloud:zone: us-central1-a # (optional) GCP zone, defaults to <region>-a
