@@ -49,10 +49,14 @@ apt-get install -y docker-compose-plugin
 mkdir -p /opt/algokit-localnet
 ${writeCommands}
 
+# Make scripts executable
+chmod +x /opt/algokit-localnet/reset-localnet.sh
+
 # Start services
 cd /opt/algokit-localnet
 ${domain
-        ? `DOMAIN=${domain} docker compose --profile https up -d`
+        ? `echo 'DOMAIN=${domain}' > /opt/algokit-localnet/.env
+DOMAIN=${domain} docker compose --profile https up -d`
         : `docker compose up -d`}
 
 echo "cloud-init finished at $(date)" >> /var/log/algokit-startup.log

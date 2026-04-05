@@ -33,9 +33,9 @@ pulumi login --local
 # Create a stack
 pulumi stack init dev
 
-# Set your GCP project and region
-pulumi config set gcp:project <your-gcp-project-id>
-pulumi config set gcp:region us-central1
+# Copy the example config and fill in your values
+cp Pulumi.dev.yaml.example Pulumi.dev.yaml
+# Edit Pulumi.dev.yaml — replace <your-gcp-project-id> with your actual GCP project ID
 ```
 
 ### 4. Create a GCP service account
@@ -69,7 +69,27 @@ pulumi config set gcp:impersonateServiceAccount \
 pulumi up
 ```
 
-### 6. Tear down
+### 6. Reset LocalNet
+
+SSH into the VM and run the reset script:
+
+```bash
+ssh ubuntu@<VM-IP>
+
+# Restart containers (keeps data)
+sudo /opt/algokit-localnet/reset-localnet.sh
+
+# Restart with a fresh chain (wipes all data volumes)
+sudo /opt/algokit-localnet/reset-localnet.sh --wipe
+
+# Restart and pull latest container images
+sudo /opt/algokit-localnet/reset-localnet.sh --update
+
+# Combine flags
+sudo /opt/algokit-localnet/reset-localnet.sh --wipe --update
+```
+
+### 7. Tear down
 
 ```bash
 pulumi destroy

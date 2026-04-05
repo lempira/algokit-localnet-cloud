@@ -17,6 +17,8 @@ const domain = config.get("domain"); // Optional: enables HTTPS via Caddy
 const configDir = path.join(import.meta.dirname, "config");
 const vmDir = path.join(import.meta.dirname, "infra", "vm");
 
+const scriptsDir = path.join(import.meta.dirname, "scripts");
+
 const configFiles: Record<string, string> = {
     // Shared Algorand configs
     "algod_config.json": fs.readFileSync(path.join(configDir, "algod_config.json"), "utf-8"),
@@ -25,13 +27,15 @@ const configFiles: Record<string, string> = {
     // VM-specific docker-compose and Caddyfile
     "docker-compose.yml": fs.readFileSync(path.join(vmDir, "docker-compose.yml"), "utf-8"),
     "Caddyfile": fs.readFileSync(path.join(vmDir, "Caddyfile"), "utf-8"),
+    // Scripts
+    "reset-localnet.sh": fs.readFileSync(path.join(scriptsDir, "reset-localnet.sh"), "utf-8"),
 };
 
 const cloudInitScript = generateCloudInit(configFiles, domain);
 
 const deploy = provider === "aws" ? deployAws : deployGcp;
 const result = deploy({
-    instanceName: "algokit-localnet",
+    instanceName: `algokit-localnet-${pulumi.getStack()}`,
     domain: domain,
 }, cloudInitScript);
 

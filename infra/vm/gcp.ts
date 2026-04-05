@@ -30,7 +30,7 @@ export function deployGcp(config: DeploymentConfig, cloudInitScript: string): De
             ports: ["22"],
         }],
         sourceRanges: ["0.0.0.0/0"],
-        targetTags: ["algokit-localnet"],
+        targetTags: [config.instanceName],
     });
 
     // Firewall: allow LocalNet service ports
@@ -46,7 +46,7 @@ export function deployGcp(config: DeploymentConfig, cloudInitScript: string): De
             ],
         }],
         sourceRanges: ["0.0.0.0/0"],
-        targetTags: ["algokit-localnet"],
+        targetTags: [config.instanceName],
     });
 
     // Firewall: allow HTTP/HTTPS for Caddy (only when domain is set)
@@ -58,7 +58,7 @@ export function deployGcp(config: DeploymentConfig, cloudInitScript: string): De
                 ports: ["80", "443"],
             }],
             sourceRanges: ["0.0.0.0/0"],
-            targetTags: ["algokit-localnet"],
+            targetTags: [config.instanceName],
         });
     }
 
@@ -67,7 +67,7 @@ export function deployGcp(config: DeploymentConfig, cloudInitScript: string): De
         name: config.instanceName,
         machineType: machineType,
         zone: zone,
-        tags: ["algokit-localnet"],
+        tags: [config.instanceName],
 
         bootDisk: {
             initializeParams: {

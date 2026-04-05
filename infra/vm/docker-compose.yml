@@ -79,7 +79,7 @@ services:
       - "80:80"
       - "443:443"
     environment:
-      - DOMAIN=${DOMAIN:?Set DOMAIN to enable HTTPS}
+      - DOMAIN=${DOMAIN:-}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile
       - caddy-data:/data
